@@ -9,10 +9,10 @@ using UnityEngine;
 namespace Microsoft.ML.OnnxRuntime.Unity
 {
     /// <summary>
-    /// WebGPU plugin Execution Provider (Direct3D 12), bundled in the core package for Windows.
+    /// WebGPU Execution Provider for Windows
     /// https://onnxruntime.ai/docs/execution-providers/WebGPU-ExecutionProvider.html
     /// </summary>
-    // Registration follows the OrtEnv singleton, which outlives a Play mode session.
+    // OrtEnv keeps the library registered after Play mode
     [NoAutoStaticsCleanup]
     public static class WebGpuExecutionProvider
     {
@@ -22,17 +22,11 @@ namespace Microsoft.ML.OnnxRuntime.Unity
         const string CorePackagePath = "Packages/com.github.asus4.onnxruntime";
         const string LibraryFileName = "onnxruntime_providers_webgpu.dll";
 
-        /// <summary>
-        /// Default provider options. See the official docs for all keys.
-        /// </summary>
         public static readonly IReadOnlyDictionary<string, string> DefaultOptions = new Dictionary<string, string>()
         {
             { "powerPreference", "high-performance" },
         };
 
-        /// <summary>
-        /// Whether the plugin library is bundled for the current platform
-        /// </summary>
         public static bool IsSupported => Application.platform switch
         {
             RuntimePlatform.WindowsEditor => true,
@@ -41,33 +35,31 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             _ => false,
         };
 
-        // Disposing OrtEnv re-creates the singleton without the plugin, so track the instance
+        // A new OrtEnv needs the library registered again
         static OrtEnv registeredEnv;
 
         /// <summary>
-        /// Append the WebGPU execution provider. The plugin library is registered to the OrtEnv on first use.
+        /// Add WebGPU to the session options
         /// </summary>
-        /// <param name="options">A session options</param>
-        /// <param name="epOptions">Provider options. DefaultOptions if null</param>
-        /// <param name="device">The device to use. The most performant GPU if null</param>
+        /// <param name="options">Session options</param>
+        /// <param name="epOptions">DefaultOptions if null</param>
+        /// <param name="device">The best GPU if null</param>
         public static void Append(SessionOptions options, IReadOnlyDictionary<string, string> epOptions = null, OrtEpDevice device = null)
         {
+            ThrowIfNotSupported();
             var env = OrtEnv.Instance();
-            // The WebGPU EP accepts only one device per session
+            // WebGPU accepts only one device per session
             device ??= SelectDevice(GetDevices(env));
             Debug.Log($"WebGPU device: {Describe(device)}");
             options.AppendExecutionProvider(env, new[] { device }, epOptions ?? DefaultOptions);
         }
 
         /// <summary>
-        /// Get the WebGPU EP devices. The plugin library is registered to the OrtEnv if needed.
+        /// Get the WebGPU devices. Registers the library on first use.
         /// </summary>
         public static IReadOnlyList<OrtEpDevice> GetDevices(OrtEnv env)
         {
-            if (!IsSupported)
-            {
-                throw new NotSupportedException($"WebGPU execution provider is not bundled for {Application.platform}");
-            }
+            ThrowIfNotSupported();
 
             var devices = FindDevices(env);
             if (devices.Count == 0 && !ReferenceEquals(registeredEnv, env))
@@ -78,10 +70,62 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             }
             if (devices.Count == 0)
             {
-                throw new NotSupportedException("No WebGPU device is available. A Direct3D 12 capable GPU is required.");
+                throw new NotSupportedException("No WebGPU device found. A Direct3D 12 GPU is required.");
             }
             return devices;
         }
+
+        static void ThrowIfNotSupported()
+        {
+            if (!IsSupported)
+            {
+                throw new NotSupportedException($"WebGPU is not supported on {Application.platform}.");
+            }
+            if (IsDeveloperModeOn())
+            {
+                ThrowIfD3D12CoreIsMissing(ResolveLibraryPath());
+            }
+        }
+
+        // In Developer Mode, the native library crashes without this file. Its license doesn't let us include it.
+        internal static void ThrowIfD3D12CoreIsMissing(string libraryPath)
+        {
+            string path = Path.Combine(Path.GetDirectoryName(libraryPath), "D3D12", "D3D12Core.dll");
+            if (!File.Exists(path))
+            {
+                throw new NotSupportedException(
+                    $"WebGPU doesn't work in Windows Developer Mode. Turn it off, or add this file (see README.md): {path}");
+            }
+        }
+
+        // Same check as the native library
+        // https://github.com/google/dawn/blob/v20261013.193955/src/dawn/common/SystemUtils.cpp
+        static bool IsDeveloperModeOn()
+        {
+            string[] keys =
+            {
+                @"SOFTWARE\Policies\Microsoft\Windows\AppModelUnlock",
+                @"SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock",
+            };
+            foreach (string key in keys)
+            {
+                uint size = sizeof(uint);
+                if (RegGetValueW(HKEY_LOCAL_MACHINE, key, "AllowDevelopmentWithoutDevLicense",
+                    RRF_RT_REG_DWORD, IntPtr.Zero, out uint value, ref size) == 0)
+                {
+                    return value != 0;
+                }
+            }
+            return false;
+        }
+
+        static readonly IntPtr HKEY_LOCAL_MACHINE = new IntPtr(unchecked((int)0x80000002));
+        const uint RRF_RT_REG_DWORD = 0x10;
+
+        // .NET Standard has no registry API
+        [DllImport("advapi32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+        static extern int RegGetValueW(IntPtr key, string subKey, string valueName, uint flags,
+            IntPtr type, out uint data, ref uint dataSize);
 
         static void Register(OrtEnv env)
         {
@@ -93,13 +137,13 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             }
             catch (OnnxRuntimeException e) when (e.Message.Contains("already"))
             {
-                // Already registered by a previous domain (Editor domain reload)
+                // Registered before a domain reload
             }
             registeredEnv = env;
         }
 
         /// <summary>
-        /// Select the most performant device: DXGI high-performance order, discrete GPU, then video memory
+        /// Select the best GPU
         /// </summary>
         public static OrtEpDevice SelectDevice(IReadOnlyList<OrtEpDevice> devices)
         {
@@ -129,7 +173,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             {
                 return fallback;
             }
-            // Leading number only: e.g. "12010 MB"
+            // "12010 MB" -> 12010
             int end = 0;
             while (end < value.Length && char.IsDigit(value[end]))
             {
@@ -145,16 +189,14 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             return $"{name} ({hw.Type}, vendor:0x{hw.VendorId:X4} device:0x{hw.DeviceId:X4})";
         }
 
-        /// <summary>
-        /// Absolute path of the plugin library, so that dxcompiler.dll and dxil.dll are resolved from the same folder
-        /// </summary>
+        // Windows finds dxcompiler.dll in the same folder only if the path is absolute
         internal static string ResolveLibraryPath()
         {
             string arch = RuntimeInformation.ProcessArchitecture switch
             {
                 Architecture.X64 => "x64",
                 Architecture.Arm64 => "arm64",
-                _ => throw new NotSupportedException($"Unsupported architecture: {RuntimeInformation.ProcessArchitecture}"),
+                _ => throw new NotSupportedException($"WebGPU is not supported on {RuntimeInformation.ProcessArchitecture}."),
             };
 
 #if UNITY_EDITOR
@@ -168,7 +210,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
                 }
             }
 #else
-            // Native plugins are copied into <App>_Data/Plugins/<arch>/
+            // <App>_Data/Plugins/<arch>/
             string pluginsDir = Path.Combine(Application.dataPath, "Plugins");
             string[] candidates =
             {
@@ -187,7 +229,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
                 }
             }
 #endif
-            Debug.LogWarning($"Could not locate {LibraryFileName}. Falling back to the default DLL search path.");
+            Debug.LogWarning($"{LibraryFileName} not found. Using the default DLL search path.");
             return LibraryFileName;
         }
     }

@@ -15,7 +15,7 @@ namespace Microsoft.ML.OnnxRuntime.Editor
     /// <summary>
     /// Custom post-process build for ONNX Runtime
     /// </summary>
-    public class OrtPostProcessBuild : IPostprocessBuildWithReport
+    public sealed class OrtPostProcessBuild : IPostprocessBuildWithReport
     {
         const string PACKAGE_PATH = "Packages/com.github.asus4.onnxruntime";
         const string FRAMEWORK_SRC = "Plugins/iOS~/onnxruntime.xcframework";
@@ -71,6 +71,9 @@ namespace Microsoft.ML.OnnxRuntime.Editor
             {
                 pbxProject.AddFrameworkToProject(unityTargetGuid, NETWORK_FRAMEWORK, false);
             }
+            // ONNX Runtime >= 1.31.0 references zlib and SQLite
+            AddSystemLibrary(pbxProject, unityTargetGuid, "libz.tbd");
+            AddSystemLibrary(pbxProject, unityTargetGuid, "libsqlite3.tbd");
 
 #if ORT_GENAI_ENABLED
             // NOTE: Required only when GenAI package is installed
@@ -82,6 +85,17 @@ namespace Microsoft.ML.OnnxRuntime.Editor
             pbxProject.WriteToFile(pbxProjectPath);
 #endif // UNITY_IOS
         }
+
+#if UNITY_IOS
+        // AddFrameworkToProject can't add files from usr/lib
+        static void AddSystemLibrary(PBXProject pbxProject, string targetGuid, string library)
+        {
+            string projectPath = "Frameworks/" + library;
+            string fileGuid = pbxProject.FindFileGuidByProjectPath(projectPath)
+                ?? pbxProject.AddFile("usr/lib/" + library, projectPath, PBXSourceTree.Sdk);
+            pbxProject.AddFileToBuild(targetGuid, fileGuid);
+        }
+#endif // UNITY_IOS
 
         static void CopyDirectory(string source, string dest)
         {

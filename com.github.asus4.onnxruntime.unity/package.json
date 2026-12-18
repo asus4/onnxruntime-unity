@@ -1,16 +1,17 @@
 {
   "name": "com.github.asus4.onnxruntime.unity",
-  "version": "0.4.10",
+  "version": "0.5.0",
   "displayName": "ONNX Runtime Unity Utilities",
   "description": "ONNX Runtime Utilities for Unity",
   "keywords": [
     "unity",
     "onnxruntime"
   ],
-  "unity": "2022.3",
+  "unity": "6000.0",
   "unityRelease": "0f1",
   "dependencies": {
-    "com.github.asus4.onnxruntime": "0.4.10"
+    "com.github.asus4.onnxruntime": "0.5.0",
+    "com.unity.collections": "2.6.2"
   },
   "repository": {
     "type": "git",

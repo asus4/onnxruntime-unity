@@ -13,7 +13,6 @@
 
 using System;
 using System.Diagnostics;
-using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime.Tensors
 {
@@ -254,7 +253,6 @@ namespace Microsoft.ML.OnnxRuntime.Tensors
         }
         private static class EmptyArray<T>
         {
-            [NoAutoStaticsCleanup]
             public static readonly T[] Value = new T[0];
         }
     }

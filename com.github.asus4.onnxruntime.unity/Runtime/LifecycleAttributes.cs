@@ -4,8 +4,7 @@ using System;
 
 namespace Unity.Scripting.LifecycleManagement
 {
-    // Stand-ins for the static lifecycle attributes that Unity 6.5 added, so the same source
-    // compiles on older Unity. They have no effect there.
+    // Unity 6.5 added these attributes. They do nothing on older versions.
 
     [AttributeUsage(AttributeTargets.Class | AttributeTargets.Struct | AttributeTargets.Property | AttributeTargets.Field | AttributeTargets.Event, AllowMultiple = true)]
     internal sealed class AutoStaticsCleanupAttribute : Attribute { }

@@ -3,7 +3,6 @@
 
 using System;
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
@@ -33,7 +32,6 @@ namespace Microsoft.ML.OnnxRuntime
     /// </summary>
     public class OnnxRuntimeException: Exception
     {
-        [NoAutoStaticsCleanup]
         private static Dictionary<ErrorCode, string> errorCodeToString = new Dictionary<ErrorCode, string>()
         {
             { ErrorCode.Ok, "Ok" },

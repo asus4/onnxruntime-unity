@@ -5,7 +5,6 @@ using Microsoft.ML.OnnxRuntime.Tensors;
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
-using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
@@ -120,7 +119,6 @@ namespace Microsoft.ML.OnnxRuntime
     /// </summary>
     public class OrtMemoryInfo : SafeHandle
     {
-        [NoAutoStaticsCleanup]
         private static readonly Lazy<OrtMemoryInfo> _defaultCpuAllocInfo = new Lazy<OrtMemoryInfo>(CreateCpuMemoryInfo);
         private readonly bool _owned; // false if we are exposing OrtMemoryInfo from an allocator which owns it
 
@@ -307,6 +305,16 @@ namespace Microsoft.ML.OnnxRuntime
         }
 
         /// <summary>
+        /// Returns the device type associated with this memory info.
+        /// </summary>
+        /// <returns>The device type associated with this memory info.</returns>
+        public OrtMemoryInfoDeviceType GetDeviceType()
+        {
+            NativeMethods.OrtMemoryInfoGetDeviceType(handle, out OrtMemoryInfoDeviceType deviceType);
+            return deviceType;
+        }
+
+        /// <summary>
         /// Fetches vendor ID
         /// </summary>
         /// <returns>uint32_t</returns>
@@ -350,7 +358,7 @@ namespace Microsoft.ML.OnnxRuntime
         /// <returns>integer hash value</returns>
         public override int GetHashCode()
         {
-            // Modified for Unity: IntPtr.ToInt32() throws OverflowException for 64-bit addresses on CoreCLR.
+            // Modified for Unity: IntPtr.ToInt32() can overflow on CoreCLR
             return Pointer.GetHashCode();
         }
 
@@ -527,7 +535,6 @@ namespace Microsoft.ML.OnnxRuntime
     /// </summary>
     public class OrtAllocator : SafeHandle
     {
-        [NoAutoStaticsCleanup]
         private static readonly Lazy<OrtAllocator> _defaultInstance = new Lazy<OrtAllocator>(GetDefaultCpuAllocator);
         private readonly bool _owned;
 

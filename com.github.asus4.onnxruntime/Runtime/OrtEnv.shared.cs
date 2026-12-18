@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
-using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
@@ -110,7 +109,6 @@ namespace Microsoft.ML.OnnxRuntime
     /// If the environment is not explicitly created, it will be created as needed, e.g.,
     /// when creating a SessionOptions instance.
     /// </summary>
-    [NoAutoStaticsCleanup]
     public sealed class OrtEnv : SafeHandle
     {
         #region Static members
@@ -196,6 +194,7 @@ namespace Microsoft.ML.OnnxRuntime
         /// <param name="logid"></param>
         /// <param name="codeLocation"></param>
         /// <param name="message"></param>
+        [MonoPInvokeCallback(typeof(DOrtLoggingFunctionInternal))] // Modified for Unity
         private static void LoggingFunctionThunk(IntPtr param,
                 IntPtr severity,
                 IntPtr /* utf-8 const char* */ category,

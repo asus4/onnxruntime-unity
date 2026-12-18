@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # Check npm tarball sizes before publishing.
-# npm rejects large tarballs (413): a 180 MB tarball was accepted, 212 MB was rejected.
+# The default limit is an estimate: npm accepted 180 MB and rejected 212 MB.
 # Usage: ./scripts/check-package-size.sh [max_bytes]
-# Exits 1 if a required package exceeds the limit; optional GPU packages only warn.
+# Only required packages fail the check.
 
 set -e -u
 
@@ -17,8 +17,8 @@ REQUIRED_PACKAGES=(
     com.github.asus4.onnxruntime-genai
 )
 OPTIONAL_PACKAGES=(
-    com.github.asus4.onnxruntime.linux-x64-gpu
     com.github.asus4.onnxruntime.win-x64-gpu
+    com.github.asus4.onnxruntime.linux-x64-gpu
 )
 
 function tarball_size() {
@@ -31,7 +31,7 @@ for PACKAGE in "${REQUIRED_PACKAGES[@]}"; do
     SIZE=$(tarball_size $PACKAGE)
     echo "$PACKAGE: $SIZE bytes"
     if [ "$SIZE" -gt "$MAX_BYTES" ]; then
-        echo "::error::$PACKAGE tarball ($SIZE bytes) exceeds the npm limit ($MAX_BYTES bytes)"
+        echo "::error::$PACKAGE may be too large for npm: $SIZE bytes (estimated limit: $MAX_BYTES)"
         STATUS=1
     fi
 done
@@ -39,7 +39,7 @@ for PACKAGE in "${OPTIONAL_PACKAGES[@]}"; do
     SIZE=$(tarball_size $PACKAGE)
     echo "$PACKAGE: $SIZE bytes"
     if [ "$SIZE" -gt "$MAX_BYTES" ]; then
-        echo "::warning::$PACKAGE tarball ($SIZE bytes) exceeds the npm limit ($MAX_BYTES bytes)"
+        echo "::warning::$PACKAGE may be too large for npm: $SIZE bytes (estimated limit: $MAX_BYTES)"
     fi
 done
 

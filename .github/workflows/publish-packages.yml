@@ -8,10 +8,10 @@ permissions:
   id-token: write
   contents: write
 env:
-  ORT_VERSION: 1.29.0
-  ORT_WEBGPU_EP_VERSION: 0.3.0
+  ORT_VERSION: 1.32.0
+  ORT_WEBGPU_EP_VERSION: 0.6.0
   ORT_EXTENSIONS_VERSION: 0.14.0
-  ORT_GENAI_VERSION: 0.15.2
+  ORT_GENAI_VERSION: 0.20.0
   # See scripts/check-package-size.sh
   NPM_MAX_TARBALL_BYTES: 188743680
   # Dry-run on workflow_dispatch

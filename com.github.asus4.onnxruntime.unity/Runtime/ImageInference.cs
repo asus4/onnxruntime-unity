@@ -205,7 +205,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             await Awaitable.BackgroundThreadAsync();
             cancellationToken.ThrowIfCancellationRequested();
 
-            // Same as Run: preallocated outputs exist only when every output shape is static.
+            // Dynamic outputs can't be preallocated
             if (isDynamicOutputShape)
             {
                 // Run inference

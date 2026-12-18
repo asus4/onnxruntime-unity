@@ -11,9 +11,9 @@ fi
 # Define Variables
 TAG=$1
 # WebGPU plugin EP is versioned separately: https://www.nuget.org/packages/Microsoft.ML.OnnxRuntime.EP.WebGpu
-WEBGPU_EP_TAG=${2:-0.3.0}
+WEBGPU_EP_TAG=${2:-0.6.0}
 if [[ ! $WEBGPU_EP_TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "WebGPU EP tag $WEBGPU_EP_TAG is not in the correct format. It should be like `$0 1.2.3 0.3.0`"
+    echo "WebGPU EP tag $WEBGPU_EP_TAG is not in the correct format. It should be like `$0 1.2.3 0.6.0`"
     exit 1
 fi
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd -P)"
@@ -61,6 +61,27 @@ PY
     (cd $WORK_DIR && zip -q $AAR_PATH AndroidManifest.xml)
 }
 
+# Unity doesn't use Mac Catalyst. Removing it keeps the package small enough for npm.
+function remove_maccatalyst_slice() {
+    XCFRAMEWORK=$1
+    python3 - "$XCFRAMEWORK" <<'PY'
+import os, plistlib, shutil, sys
+xcframework = sys.argv[1]
+plist_path = os.path.join(xcframework, "Info.plist")
+with open(plist_path, "rb") as f:
+    plist = plistlib.load(f)
+libraries = []
+for library in plist["AvailableLibraries"]:
+    if library.get("SupportedPlatformVariant") == "maccatalyst":
+        shutil.rmtree(os.path.join(xcframework, library["LibraryIdentifier"]))
+    else:
+        libraries.append(library)
+plist["AvailableLibraries"] = libraries
+with open(plist_path, "wb") as f:
+    plistlib.dump(plist, f)
+PY
+}
+
 #--------------------------------------
 # ONNX Runtime
 #--------------------------------------
@@ -83,6 +104,7 @@ strip_telemetry_manifest $PLUGINS_DIR/Android/onnxruntime.aar
 rm -rf $PLUGINS_DIR/iOS~/onnxruntime.xcframework
 mkdir -p $PLUGINS_DIR/iOS~/onnxruntime.xcframework/
 unzip -o $EXTRACT_DIR/ios/native/onnxruntime.xcframework.zip -d $PLUGINS_DIR/iOS~/
+remove_maccatalyst_slice $PLUGINS_DIR/iOS~/onnxruntime.xcframework
 ls $PLUGINS_DIR/iOS~/onnxruntime.xcframework/
 
 # macOS
@@ -98,10 +120,14 @@ cp $GPU_EXTRACT_DIR/win-x64/native/onnxruntime.dll $PLUGINS_DIR/Windows/x64/
 cp $GPU_EXTRACT_DIR/win-x64/native/onnxruntime_providers_shared.dll $PLUGINS_DIR/Windows/x64/
 
 # Windows: WebGPU plugin EP (DirectML is no longer published by Microsoft)
+# dxil.dll is not used since WebGPU EP 0.6.0
+# Don't copy D3D12/: its license doesn't allow redistribution
+rm -f $PLUGINS_DIR/Windows/*/dxil.dll $PLUGINS_DIR/Windows/*/dxil.dll.meta
 WEBGPU_DIR=$(echo $TMP_DIR/Microsoft.ML.OnnxRuntime.EP.WebGpu-$WEBGPU_EP_TAG)
 cp $WEBGPU_DIR/runtimes/win-arm64/native/*.dll $PLUGINS_DIR/Windows/arm64/
 cp $WEBGPU_DIR/runtimes/win-x64/native/*.dll $PLUGINS_DIR/Windows/x64/
-cp $WEBGPU_DIR/ThirdPartyNotices.txt $PROJECT_DIR/com.github.asus4.onnxruntime/ThirdPartyNotices-WebGpuEP.txt
+# Convert CRLF to LF to keep the diff small
+tr -d '\r' < $WEBGPU_DIR/ThirdPartyNotices.txt > $PROJECT_DIR/com.github.asus4.onnxruntime/ThirdPartyNotices-WebGpuEP.txt
 
 # Linux
 # arm64 is not supported by Unity

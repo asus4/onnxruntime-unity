@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
+using Unity.Scripting.LifecycleManagement;
 using System.Threading.Tasks;
 
 namespace Microsoft.ML.OnnxRuntime
@@ -1139,6 +1140,7 @@ namespace Microsoft.ML.OnnxRuntime
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         private delegate void OrtCallbackDelegate(IntPtr userData, IntPtr[] outputs, uint numOutputs, IntPtr status);
 
+        [NoAutoStaticsCleanup]
         private static OrtCallbackDelegate ortCallback = new OrtCallbackDelegate(OrtCallback);
 
         private delegate void UserCallbackDelegate(IReadOnlyCollection<OrtValue> outputs, IntPtr status);

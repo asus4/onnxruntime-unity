@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace Microsoft.ML.OnnxRuntime.Unity
@@ -11,6 +12,8 @@ namespace Microsoft.ML.OnnxRuntime.Unity
     /// WebGPU plugin Execution Provider (Direct3D 12), bundled in the core package for Windows.
     /// https://onnxruntime.ai/docs/execution-providers/WebGPU-ExecutionProvider.html
     /// </summary>
+    // Registration follows the OrtEnv singleton, which outlives a Play mode session.
+    [NoAutoStaticsCleanup]
     public static class WebGpuExecutionProvider
     {
         public const string EpName = "WebGpuExecutionProvider";

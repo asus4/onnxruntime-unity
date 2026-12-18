@@ -3,6 +3,7 @@
 
 using System;
 using System.Runtime.InteropServices;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime.CompileApi
 {
@@ -28,6 +29,7 @@ namespace Microsoft.ML.OnnxRuntime.CompileApi
         public IntPtr ModelCompilationOptions_SetInputModel;
     }
 
+    [NoAutoStaticsCleanup]
     internal class NativeMethods
     {
         private static OrtCompileApi _compileApi;

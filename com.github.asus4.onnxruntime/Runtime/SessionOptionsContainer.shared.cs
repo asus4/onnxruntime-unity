@@ -3,12 +3,14 @@
 
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
     /// <summary>
     /// Helper to allow the creation/addition of session options based on pre-defined named entries.
     /// </summary>
+    [NoAutoStaticsCleanup]
     public static class SessionOptionsContainer
     {
         static Lazy<Action<SessionOptions>> _defaultHandler;

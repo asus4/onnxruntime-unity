@@ -5,6 +5,7 @@ using Microsoft.ML.OnnxRuntime.Tensors;
 using System;
 using System.Runtime.InteropServices;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
@@ -119,6 +120,7 @@ namespace Microsoft.ML.OnnxRuntime
     /// </summary>
     public class OrtMemoryInfo : SafeHandle
     {
+        [NoAutoStaticsCleanup]
         private static readonly Lazy<OrtMemoryInfo> _defaultCpuAllocInfo = new Lazy<OrtMemoryInfo>(CreateCpuMemoryInfo);
         private readonly bool _owned; // false if we are exposing OrtMemoryInfo from an allocator which owns it
 
@@ -348,7 +350,8 @@ namespace Microsoft.ML.OnnxRuntime
         /// <returns>integer hash value</returns>
         public override int GetHashCode()
         {
-            return Pointer.ToInt32();
+            // Modified for Unity: IntPtr.ToInt32() throws OverflowException for 64-bit addresses on CoreCLR.
+            return Pointer.GetHashCode();
         }
 
         #region SafeHandle
@@ -524,6 +527,7 @@ namespace Microsoft.ML.OnnxRuntime
     /// </summary>
     public class OrtAllocator : SafeHandle
     {
+        [NoAutoStaticsCleanup]
         private static readonly Lazy<OrtAllocator> _defaultInstance = new Lazy<OrtAllocator>(GetDefaultCpuAllocator);
         private readonly bool _owned;
 

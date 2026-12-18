@@ -17,6 +17,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntime
 {
@@ -67,7 +68,9 @@ namespace Microsoft.ML.OnnxRuntime
     public class SessionOptions : SafeHandle
     {
         // Delay-loaded CUDA or cuDNN DLLs. Currently, delayload is disabled. See cmake/CMakeLists.txt for more information.
+        [NoAutoStaticsCleanup]
         private static string[] cudaDelayLoadedLibs = { };
+        [NoAutoStaticsCleanup]
         private static string[] trtDelayLoadedLibs = { };
 
         #region Constructor and Factory methods

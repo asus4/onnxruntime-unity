@@ -3,6 +3,7 @@
 
 using System;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 namespace Microsoft.ML.OnnxRuntimeGenAI
 {
@@ -79,6 +80,7 @@ namespace Microsoft.ML.OnnxRuntimeGenAI
 
     internal class StringUtils
     {
+        [NoAutoStaticsCleanup]
         internal static byte[] EmptyByteArray = new byte[] { 0 };
 
         internal static byte[] ToUtf8(string str)

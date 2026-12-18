@@ -16,6 +16,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Text;
+using Unity.Scripting.LifecycleManagement;
 
 
 namespace Microsoft.ML.OnnxRuntime.Tensors
@@ -114,8 +115,10 @@ namespace Microsoft.ML.OnnxRuntime.Tensors
     /// </summary>
     public class TensorBase
     {
+        [NoAutoStaticsCleanup]
         private static readonly Dictionary<Type, TensorTypeInfo> typeInfoMap;
 
+        [NoAutoStaticsCleanup]
         private static readonly Dictionary<TensorElementType, TensorElementTypeInfo> tensorElementTypeInfoMap;
 
         static TensorBase()

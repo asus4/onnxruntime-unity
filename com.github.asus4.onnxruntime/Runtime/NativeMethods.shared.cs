@@ -15,6 +15,7 @@
 
 using System;
 using System.Runtime.InteropServices;
+using Unity.Scripting.LifecycleManagement;
 using static Microsoft.ML.OnnxRuntime.NativeMethods;
 
 namespace Microsoft.ML.OnnxRuntime
@@ -495,6 +496,7 @@ namespace Microsoft.ML.OnnxRuntime
         public IntPtr RunOptionsDisableProfiling;
     }
 
+    [NoAutoStaticsCleanup]
     internal static class NativeMethods
     {
         static OrtApi api_;
@@ -3289,8 +3291,13 @@ namespace Microsoft.ML.OnnxRuntime
     {
 #if __ANDROID__
         internal const string ExtensionsDllName = "libortextensions.so";
-#elif __IOS__
+#elif __IOS__ && ORT_EXTENSION
         internal const string ExtensionsDllName = "__Internal";
+#elif __IOS__
+        // Modified for Unity: without the onnxruntime-extensions package nothing defines RegisterCustomOps, and
+        // IL2CPP links an __Internal import directly, so the app would fail to link. A library name is looked up
+        // at run time instead, and RegisterOrtExtensions reports the miss.
+        internal const string ExtensionsDllName = "ortextensions";
 #else
         // For desktop platforms, use the simple name to allow .NET's
         // automatic platform-specific resolution (lib*.so, lib*.dylib, *.dll).

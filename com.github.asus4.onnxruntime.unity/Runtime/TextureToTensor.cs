@@ -4,6 +4,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading;
 using Unity.Collections;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -15,6 +16,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
     public class TextureToTensor<T> : IDisposable
         where T : unmanaged
     {
+        [NoAutoStaticsCleanup]
         private static readonly Lazy<ComputeShader> DefaultCompute = new(() =>
         {
             const string path = "com.github.asus4.onnxruntime.unity/TextureToTensor";

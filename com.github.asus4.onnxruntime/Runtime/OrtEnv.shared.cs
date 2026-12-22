@@ -194,6 +194,7 @@ namespace Microsoft.ML.OnnxRuntime
         /// <param name="logid"></param>
         /// <param name="codeLocation"></param>
         /// <param name="message"></param>
+        [MonoPInvokeCallback(typeof(DOrtLoggingFunctionInternal))] // Modified for Unity
         private static void LoggingFunctionThunk(IntPtr param,
                 IntPtr severity,
                 IntPtr /* utf-8 const char* */ category,

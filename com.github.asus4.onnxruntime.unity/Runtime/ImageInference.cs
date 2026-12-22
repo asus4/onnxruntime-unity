@@ -205,7 +205,8 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             await Awaitable.BackgroundThreadAsync();
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (isDynamicInputShape)
+            // Dynamic outputs can't be preallocated
+            if (isDynamicOutputShape)
             {
                 // Run inference
                 using var disposableOutputs = session.Run(runOptions, session.InputNames, inputs, session.OutputNames);

@@ -305,6 +305,16 @@ namespace Microsoft.ML.OnnxRuntime
         }
 
         /// <summary>
+        /// Returns the device type associated with this memory info.
+        /// </summary>
+        /// <returns>The device type associated with this memory info.</returns>
+        public OrtMemoryInfoDeviceType GetDeviceType()
+        {
+            NativeMethods.OrtMemoryInfoGetDeviceType(handle, out OrtMemoryInfoDeviceType deviceType);
+            return deviceType;
+        }
+
+        /// <summary>
         /// Fetches vendor ID
         /// </summary>
         /// <returns>uint32_t</returns>
@@ -348,7 +358,8 @@ namespace Microsoft.ML.OnnxRuntime
         /// <returns>integer hash value</returns>
         public override int GetHashCode()
         {
-            return Pointer.ToInt32();
+            // Modified for Unity: IntPtr.ToInt32() can overflow on CoreCLR
+            return Pointer.GetHashCode();
         }
 
         #region SafeHandle

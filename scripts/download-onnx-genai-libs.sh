@@ -82,20 +82,6 @@ cp $EXTRACT_DIR/linux-x64/native/libonnxruntime-genai.so $PLUGINS_DIR/Linux/x64/
 # Android
 cp $EXTRACT_DIR/android/native/onnxruntime-genai.aar $PLUGINS_DIR/Android/
 strip_telemetry_manifest $PLUGINS_DIR/Android/onnxruntime-genai.aar
-# TODO: Remove this workaround once a GenAI release newer than 0.15.2 ships.
-# GenAI 0.15.x classes.jar contains META-INF/LICENSE-1DS, which also exists in onnxruntime.aar (ORT >= 1.29.0),
-# so Gradle mergeJavaResource fails on the duplicate. Rename it as the upstream fix does:
-# https://github.com/microsoft/onnxruntime-genai/pull/2402
-AAR_WORK_DIR=$TMP_DIR/onnxruntime-genai-aar
-rm -rf $AAR_WORK_DIR && mkdir -p $AAR_WORK_DIR
-unzip -q $PLUGINS_DIR/Android/onnxruntime-genai.aar classes.jar -d $AAR_WORK_DIR
-if unzip -l $AAR_WORK_DIR/classes.jar | grep -q 'META-INF/LICENSE-1DS$'; then
-    unzip -q $AAR_WORK_DIR/classes.jar META-INF/LICENSE-1DS -d $AAR_WORK_DIR
-    mv $AAR_WORK_DIR/META-INF/LICENSE-1DS $AAR_WORK_DIR/META-INF/LICENSE-1DS-ORTGENAI
-    zip -q -d $AAR_WORK_DIR/classes.jar 'META-INF/LICENSE-1DS'
-    (cd $AAR_WORK_DIR && zip -q classes.jar META-INF/LICENSE-1DS-ORTGENAI)
-fi
-(cd $AAR_WORK_DIR && zip -q $PLUGINS_DIR/Android/onnxruntime-genai.aar classes.jar)
 
 # Third-party notices
 cp $TMP_DIR/Microsoft.ML.OnnxRuntimeGenAI-$TAG/ThirdPartyNotices.txt $PLUGINS_DIR/../ThirdPartyNotices.txt

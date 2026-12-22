@@ -14,7 +14,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
         /// Log input and output information of the model
         /// </summary>
         /// <param name="session">An InferenceSession</param>
-        [Conditional("DEVELOPMENT_BUILD"), Conditional("UNITY_EDITOR")]
+        [Conditional("DEBUG"), Conditional("UNITY_EDITOR")]
         public static void LogIOInfo(this InferenceSession session)
         {
             var sb = new StringBuilder();

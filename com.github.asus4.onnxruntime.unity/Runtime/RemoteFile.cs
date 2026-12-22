@@ -190,7 +190,7 @@ namespace Microsoft.ML.OnnxRuntime.Unity
             return ext;
         }
 
-        [Conditional("DEVELOPMENT_BUILD"), Conditional("UNITY_EDITOR")]
+        [Conditional("DEBUG"), Conditional("UNITY_EDITOR")]
         static void Log(string message)
         {
             UnityEngine.Debug.Log(message);

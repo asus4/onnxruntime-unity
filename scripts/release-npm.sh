@@ -5,7 +5,6 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 VERSION=$(node -p 'require("./com.github.asus4.onnxruntime/package.json").version')
-LINUX_GPU=com.github.asus4.onnxruntime.linux-x64-gpu
 # Core goes first, because the others depend on it
 PACKAGES=(
     com.github.asus4.onnxruntime
@@ -24,7 +23,7 @@ function publish() {
 }
 
 # Check all files before publishing anything
-for PACKAGE in "${PACKAGES[@]}" $LINUX_GPU; do
+for PACKAGE in "${PACKAGES[@]}"; do
     if [ ! -f "packages/$PACKAGE/$PACKAGE-$VERSION.tgz" ]; then
         echo "ERROR: packages/$PACKAGE/$PACKAGE-$VERSION.tgz is missing. Run ./scripts/sign-upm.sh first." >&2
         exit 1
@@ -35,15 +34,7 @@ for PACKAGE in "${PACKAGES[@]}"; do
     publish $PACKAGE
 done
 
-# Goes last, because npm may reject its size
-if publish $LINUX_GPU; then
-    echo "The Linux GPU package is on npm. Remove its download steps from README.md."
-else
-    echo
-    echo "WARNING: $LINUX_GPU was not published. All other packages are on npm."
-    echo "Error 413 means it is too large. Users can download it from the GitHub release."
-    echo "For other errors, run this script again."
-fi
+echo "Skip com.github.asus4.onnxruntime.linux-x64-gpu: too large for npm. Users download it from the GitHub release."
 
 echo "Done."
 exit 0

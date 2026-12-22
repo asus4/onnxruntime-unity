@@ -66,7 +66,7 @@ Use [onnxruntime-unity-examples](https://github.com/asus4/onnxruntime-unity-exam
 6. Build `UnitTestAdd` as a development player and read its log.
    Build for macOS (CoreCLR and IL2CPP), iOS and Android.
 7. Run `./scripts/check-package-size.sh`. npm documents no size limit, so the script uses an estimate of about 189 MB.
-   A warning for the Linux GPU package is expected.
+   It doesn't check the Linux GPU package, which is not on npm. npm rejected it at 231 MB (E413) on 2026-12-22.
 
 You can't test the Windows and Linux libraries on a Mac.
 
@@ -75,7 +75,5 @@ You can't test the Windows and Linux libraries on a Mac.
 1. Merge the pull request.
 2. Run `./scripts/sign-upm.sh` with `UPM_ORG_ID` set. It creates a draft GitHub release with all packages.
 3. Check the draft, then run `./scripts/release-npm.sh`. If it stops, fix the error and run it again.
-   It tries the Linux GPU package last, because npm may reject it as too large.
-4. Publish the draft.
-5. If npm accepted the Linux GPU package, remove the notes from `README.md` that say it isn't on NPM.
-   If not, users download it from the GitHub release.
+   npm needs a few minutes to process the large packages.
+4. Publish the draft. Users download the Linux GPU package from it.

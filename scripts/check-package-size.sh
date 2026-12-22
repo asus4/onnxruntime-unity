@@ -2,6 +2,7 @@
 
 # Check npm tarball sizes before publishing.
 # The default limit is an estimate: npm accepted 180 MB and rejected 212 MB.
+# The Linux GPU package is not on npm: 231 MB was rejected (E413, 2026-12-22).
 # Usage: ./scripts/check-package-size.sh [max_bytes]
 # Only required packages fail the check.
 
@@ -18,7 +19,6 @@ REQUIRED_PACKAGES=(
 )
 OPTIONAL_PACKAGES=(
     com.github.asus4.onnxruntime.win-x64-gpu
-    com.github.asus4.onnxruntime.linux-x64-gpu
 )
 
 function tarball_size() {
